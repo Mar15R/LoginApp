@@ -13,5 +13,10 @@ namespace LoginApp.Lib
             Users,
             Students
         }
+        public enum Gender
+        {
+            Male,
+            Female
+        }  
     }
 }

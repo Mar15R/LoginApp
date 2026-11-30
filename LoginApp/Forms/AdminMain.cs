@@ -82,6 +82,19 @@ namespace LoginApp.Forms
                         }
                     case StudentView student:
                         {
+                            DialogResult result = MessageBox.Show($"Are you sure you want to delete?", "Confirm Deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                            if (result == DialogResult.Yes)
+                            {
+                                Result<bool> deleteResult = factory.DeleteStudent(student.Id_Student);
+                                if (deleteResult.Data == true)
+                                {
+                                    GridReload(factory.GetStudentViews());
+                                }
+                                else
+                                {
+                                    MessageBox.Show("Failed to delete student.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                }
+                            }
                             break;
                         }
                 }
@@ -93,12 +106,15 @@ namespace LoginApp.Forms
                     case UserView user:
                         {
                             UserUpdate userUpdate = new UserUpdate(user);
-                            userUpdate.FormClosed += (s, args) => helper.ReloadGrid(gv_Data, factory.GetUserViews(), new List<int> { 0 }, true, true);
+                            userUpdate.FormClosed += (s, args) => GridReload(factory.GetUserViews());
                             userUpdate.ShowDialog();
                             break;
                         }
                     case StudentView student:
                         {
+                            StudentUpdate studentUpdate = new StudentUpdate(student);
+                            studentUpdate.FormClosed += (s, args) => GridReload(factory.GetStudentViews());
+                            studentUpdate.ShowDialog();
                             break;
                         }
                 }

@@ -93,7 +93,32 @@ namespace LoginApp.Lib
                 }
                 return new Result<bool> { Data = repo.UpdateEntity<User>(entity) };
             }
-            catch(Exception ex)
+            catch (Exception ex)
+            {
+                return new Result<bool> { ErrorMessage = ex.Message };
+            }
+        }
+        public Result<bool> UpdateStudent(Student student)
+        {
+            try
+            {
+                var entity = repo.GetEntityById<Student>(student.Id_Student);
+                if (entity == null)
+                {
+                    return new Result<bool> { ErrorMessage = "Student not found." };
+                }
+                else
+                {
+                    entity.Name = student.Name;
+                    entity.Surname = student.Surname;
+                    entity.Gender = student.Gender;
+                    entity.BirthYear = student.BirthYear;
+                    entity.Scholarship = student.Scholarship;
+                    entity.Id_Course = student.Id_Course;
+                }
+                return new Result<bool> { Data = repo.UpdateEntity<Student>(entity) };
+            }
+            catch (Exception ex)
             {
                 return new Result<bool> { ErrorMessage = ex.Message };
             }
@@ -132,6 +157,29 @@ namespace LoginApp.Lib
             {
                 return new Result<bool> { ErrorMessage = ex.Message };
             }
+        }
+        public Result<bool> DeleteStudent(long studentId)
+        {
+            try
+            {
+                var entity = repo.GetEntityById<Student>(studentId);
+                if (entity == null)
+                {
+                    return new Result<bool> { ErrorMessage = "Student not found." };
+                }
+                else
+                {
+                    return new Result<bool> { Data = repo.DeleteEntity<Student>(entity) };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new Result<bool> { ErrorMessage = ex.Message };
+            }
+        }
+        public List<Course> GetCourses()
+        {
+            return repo.GetEntities<Course>();
         }
     }
 }
