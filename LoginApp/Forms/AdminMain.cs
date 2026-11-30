@@ -42,6 +42,17 @@ namespace LoginApp.Forms
             helper.ReloadGrid(gv_Data, factory.GetUserViews(), new List<int> { 0 }, true, true);
             adminView = AdminViews.Users;
         }
+        private void GridReload<T>(List<T> dataSource) where T : class
+        {
+            try
+            {
+                helper.ReloadGrid(gv_Data, dataSource, new List<int> { 0 }, true, true);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("An error occurred while reloading the grid.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
 
         private void gv_Data_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
@@ -54,7 +65,19 @@ namespace LoginApp.Forms
                 {
                     case UserView user:
                         {
-// :)
+                            DialogResult result = MessageBox.Show($"Are you sure you want to delete?", "Confirm Deletion", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                            if (result == DialogResult.Yes)
+                            {
+                                Result<bool> deleteResult = factory.DeleteUser(user.UserName);
+                                if (deleteResult.Data == true)
+                                {
+                                    GridReload(factory.GetUserViews());
+                                }
+                                else
+                                {
+                                    MessageBox.Show("Failed to delete lector.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                }
+                            }
                             break;
                         }
                     case StudentView student:
@@ -70,7 +93,7 @@ namespace LoginApp.Forms
                     case UserView user:
                         {
                             UserUpdate userUpdate = new UserUpdate(user);
-                            userUpdate.FormClosed+= (s, args) => helper.ReloadGrid(gv_Data, factory.GetUserViews(), new List<int> { 0 }, true, true);
+                            userUpdate.FormClosed += (s, args) => helper.ReloadGrid(gv_Data, factory.GetUserViews(), new List<int> { 0 }, true, true);
                             userUpdate.ShowDialog();
                             break;
                         }
@@ -81,5 +104,6 @@ namespace LoginApp.Forms
                 }
             }
         }
+
     }
 }

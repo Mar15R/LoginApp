@@ -120,5 +120,32 @@ namespace LoginApp.Lib
                 throw;
             }
         }
+        public bool DeleteEntity<TEntity>(TEntity entity) where TEntity : class
+        {
+            try
+            {
+                var entry = _dbContext.Entry(entity);
+                if (entry.State == EntityState.Detached)
+                {
+                    return false;
+                }
+                _dbContext.Set<TEntity>().Remove(entity);
+                _dbContext.SaveChanges();
+                return true;
+            }
+            catch { throw; }
+        }
+        public bool DeleteEntity<TEntity>(object id) where TEntity : class
+        {
+            try
+            {
+                TEntity entity = GetEntityById<TEntity>(id);
+                if (entity == null)
+                { return false; }
+                return DeleteEntity<TEntity>(entity);
+            }
+            catch { throw; }
+        }
+
     }
 }

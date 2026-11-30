@@ -114,5 +114,24 @@ namespace LoginApp.Lib
             }
             return new Result<List<UserRoles>> { ErrorMessage = "No user roles found." };
         }
+        public Result<bool> DeleteUser(string username)
+        {
+            try
+            {
+                var entity = repo.GetEntityById<User>(username);
+                if (entity == null)
+                {
+                    return new Result<bool> { ErrorMessage = "User not found." };
+                }
+                else
+                {
+                    return new Result<bool> { Data = repo.DeleteEntity<User>(entity) };
+                }
+            }
+            catch (Exception ex)
+            {
+                return new Result<bool> { ErrorMessage = ex.Message };
+            }
+        }
     }
 }
