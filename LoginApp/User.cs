@@ -28,8 +28,8 @@ namespace LoginApp
         public Nullable<System.DateTime> DisableUntil { get; set; }
         public string UserRole { get; set; }
     
+        public virtual UserRoles UserRoles { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<Audit> Audit { get; set; }
-        public virtual UserRoles UserRoles { get; set; }
     }
 }

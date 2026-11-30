@@ -112,7 +112,9 @@
           <Property Name="Description" Type="nvarchar" MaxLength="50" />
         </EntityType>
         <Association Name="FK_Audit_User">
-          <End Role="User" Type="Self.User" Multiplicity="1" />
+          <End Role="User" Type="Self.User" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
           <End Role="Audit" Type="Self.Audit" Multiplicity="*" />
           <ReferentialConstraint>
             <Principal Role="User">
@@ -480,29 +482,19 @@
             <End Role="Subject" EntitySet="Subject" />
             <End Role="Lesson" EntitySet="Lesson" />
           </AssociationSet>
-          <EntitySet Name="Audit" EntityType="UniversityModel.Audit" />
           <EntitySet Name="User" EntityType="UniversityModel.User" />
           <EntitySet Name="UserRoles" EntityType="UniversityModel.UserRoles" />
-          <AssociationSet Name="FK_Audit_User" Association="UniversityModel.FK_Audit_User">
-            <End Role="User" EntitySet="User" />
-            <End Role="Audit" EntitySet="Audit" />
-          </AssociationSet>
           <AssociationSet Name="FK_User_UserRole" Association="UniversityModel.FK_User_UserRole">
             <End Role="UserRoles" EntitySet="UserRoles" />
             <End Role="User" EntitySet="User" />
           </AssociationSet>
           <EntitySet Name="Errors" EntityType="UniversityModel.Errors" />
+          <EntitySet Name="Audit" EntityType="UniversityModel.Audit" />
+          <AssociationSet Name="FK_Audit_User" Association="UniversityModel.FK_Audit_User">
+            <End Role="User" EntitySet="User" />
+            <End Role="Audit" EntitySet="Audit" />
+          </AssociationSet>
         </EntityContainer>
-        <EntityType Name="Audit">
-          <Key>
-            <PropertyRef Name="Id_Audit" />
-          </Key>
-          <Property Name="Id_Audit" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
-          <Property Name="LogTime" Type="DateTime" Nullable="false" Precision="3" />
-          <Property Name="LogResult" Type="Boolean" Nullable="false" />
-          <Property Name="UserName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="User" Relationship="UniversityModel.FK_Audit_User" FromRole="Audit" ToRole="User" />
-        </EntityType>
         <EntityType Name="User">
           <Key>
             <PropertyRef Name="UserName" />
@@ -514,8 +506,8 @@
           <Property Name="Enabled" Type="Boolean" Nullable="false" />
           <Property Name="DisableUntil" Type="DateTime" Precision="3" />
           <Property Name="UserRole" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
-          <NavigationProperty Name="Audit" Relationship="UniversityModel.FK_Audit_User" FromRole="User" ToRole="Audit" />
           <NavigationProperty Name="UserRoles" Relationship="UniversityModel.FK_User_UserRole" FromRole="User" ToRole="UserRoles" />
+          <NavigationProperty Name="Audit" Relationship="UniversityModel.FK_Audit_User" FromRole="User" ToRole="Audit" />
         </EntityType>
         <EntityType Name="UserRoles">
           <Key>
@@ -525,18 +517,6 @@
           <Property Name="Description" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
           <NavigationProperty Name="User" Relationship="UniversityModel.FK_User_UserRole" FromRole="UserRoles" ToRole="User" />
         </EntityType>
-        <Association Name="FK_Audit_User">
-          <End Type="UniversityModel.User" Role="User" Multiplicity="1" />
-          <End Type="UniversityModel.Audit" Role="Audit" Multiplicity="*" />
-          <ReferentialConstraint>
-            <Principal Role="User">
-              <PropertyRef Name="UserName" />
-            </Principal>
-            <Dependent Role="Audit">
-              <PropertyRef Name="UserName" />
-            </Dependent>
-          </ReferentialConstraint>
-        </Association>
         <Association Name="FK_User_UserRole">
           <End Type="UniversityModel.UserRoles" Role="UserRoles" Multiplicity="0..1" />
           <End Type="UniversityModel.User" Role="User" Multiplicity="*" />
@@ -557,6 +537,30 @@
           <Property Name="Message" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
           <Property Name="Date" Type="DateTime" Precision="3" />
         </EntityType>
+        <EntityType Name="Audit">
+          <Key>
+            <PropertyRef Name="Id_Audit" />
+          </Key>
+          <Property Name="Id_Audit" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="LogTime" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="LogResult" Type="Boolean" Nullable="false" />
+          <Property Name="UserName" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="User" Relationship="UniversityModel.FK_Audit_User" FromRole="Audit" ToRole="User" />
+        </EntityType>
+        <Association Name="FK_Audit_User">
+          <End Type="UniversityModel.User" Role="User" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="UniversityModel.Audit" Role="Audit" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="User">
+              <PropertyRef Name="UserName" />
+            </Principal>
+            <Dependent Role="Audit">
+              <PropertyRef Name="UserName" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -640,16 +644,6 @@
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
-          <EntitySetMapping Name="Audit">
-            <EntityTypeMapping TypeName="UniversityModel.Audit">
-              <MappingFragment StoreEntitySet="Audit">
-                <ScalarProperty Name="UserName" ColumnName="UserName" />
-                <ScalarProperty Name="LogResult" ColumnName="LogResult" />
-                <ScalarProperty Name="LogTime" ColumnName="LogTime" />
-                <ScalarProperty Name="Id_Audit" ColumnName="Id_Audit" />
-              </MappingFragment>
-            </EntityTypeMapping>
-          </EntitySetMapping>
           <EntitySetMapping Name="User">
             <EntityTypeMapping TypeName="UniversityModel.User">
               <MappingFragment StoreEntitySet="User">
@@ -677,6 +671,16 @@
                 <ScalarProperty Name="Date" ColumnName="Date" />
                 <ScalarProperty Name="Message" ColumnName="Message" />
                 <ScalarProperty Name="Id_Error" ColumnName="Id_Error" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Audit">
+            <EntityTypeMapping TypeName="UniversityModel.Audit">
+              <MappingFragment StoreEntitySet="Audit">
+                <ScalarProperty Name="UserName" ColumnName="UserName" />
+                <ScalarProperty Name="LogResult" ColumnName="LogResult" />
+                <ScalarProperty Name="LogTime" ColumnName="LogTime" />
+                <ScalarProperty Name="Id_Audit" ColumnName="Id_Audit" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
